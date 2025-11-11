@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talk Today</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        header {
+            background-color: #333;
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .search-container {
+            margin-top: 1rem;
+        }
+
+        #search-bar {
+            width: 80%;
+            max-width: 400px;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        #schedule-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 1rem;
+        }
+
+        .schedule-item {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            display: flex;
+        }
+
+        .time {
+            width: 100px;
+            font-weight: bold;
+            color: #007BFF;
+        }
+
+        .details {
+            flex-grow: 1;
+        }
+
+        .details h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+        }
+
+        .details p {
+            margin: 0.5rem 0;
+        }
+
+        .speakers {
+            font-style: italic;
+        }
+
+        .break {
+            background-color: #eee;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tech Talk Today</h1>
+        <div class="search-container">
+            <input type="text" id="search-bar" placeholder="Search by category...">
+        </div>
+    </header>
+    <main id="schedule-container">
+        <!-- Schedule will be dynamically generated here -->
+    </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleContainer = document.getElementById('schedule-container');
+            const searchBar = document.getElementById('search-bar');
+            const talks = [
+              {
+                "title": "The Future of Artificial Intelligence",
+                "speakers": ["Dr. Evelyn Reed"],
+                "category": ["AI", "Machine Learning"],
+                "duration": 60,
+                "description": "A deep dive into the latest advancements in AI and what to expect in the coming years."
+              },
+              {
+                "title": "Building Scalable Web Applications",
+                "speakers": ["John Smith", "Jane Doe"],
+                "category": ["Web Development", "Scalability"],
+                "duration": 60,
+                "description": "Learn the best practices for building web applications that can handle millions of users."
+              },
+              {
+                "title": "Cybersecurity in a Post-Quantum World",
+                "speakers": ["Dr. Alex Chen"],
+                "category": ["Cybersecurity", "Quantum Computing"],
+                "duration": 60,
+                "description": "An overview of the threats and opportunities that quantum computing brings to cybersecurity."
+              },
+              {
+                "title": "The Rise of Serverless Architectures",
+                "speakers": ["Maria Garcia"],
+                "category": ["Serverless", "Cloud Computing"],
+                "duration": 60,
+                "description": "Discover the benefits of serverless and how to migrate your existing applications."
+              },
+              {
+                "title": "Data Science for Social Good",
+                "speakers": ["Dr. Ben Carter"],
+                "category": ["Data Science", "Social Impact"],
+                "duration": 60,
+                "description": "Explore how data science is being used to address some of the world's most pressing social challenges."
+              },
+              {
+                "title": "The Ethics of AI",
+                "speakers": ["Professor Emily White"],
+                "category": ["AI", "Ethics"],
+                "duration": 60,
+                "description": "A discussion on the ethical considerations of artificial intelligence and how to ensure it is developed and used responsibly."
+              }
+            ];
+
+            displaySchedule(talks);
+
+            searchBar.addEventListener('input', () => {
+                const searchTerm = searchBar.value.toLowerCase();
+                const filteredTalks = talks.filter(talk => 
+                    talk.category.some(cat => cat.toLowerCase().includes(searchTerm))
+                );
+                displaySchedule(filteredTalks);
+            });
+
+            function displaySchedule(talksToDisplay) {
+                scheduleContainer.innerHTML = '';
+                let currentTime = new Date();
+                currentTime.setHours(10, 0, 0, 0);
+
+                const formatTime = (date) => {
+                    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+
+                talksToDisplay.forEach((talk, index) => {
+                    const startTime = new Date(currentTime);
+                    const scheduleItem = document.createElement('div');
+                    scheduleItem.classList.add('schedule-item');
+
+                    const timeDiv = document.createElement('div');
+                    timeDiv.classList.add('time');
+                    timeDiv.textContent = formatTime(startTime);
+
+                    const detailsDiv = document.createElement('div');
+                    detailsDiv.classList.add('details');
+
+                    const titleH2 = document.createElement('h2');
+                    titleH2.textContent = talk.title;
+
+                    const speakersP = document.createElement('p');
+                    speakersP.classList.add('speakers');
+                    speakersP.textContent = talk.speakers.join(', ');
+
+                    const descriptionP = document.createElement('p');
+                    descriptionP.textContent = talk.description;
+
+                    detailsDiv.appendChild(titleH2);
+                    detailsDiv.appendChild(speakersP);
+                    detailsDiv.appendChild(descriptionP);
+
+                    scheduleItem.appendChild(timeDiv);
+                    scheduleItem.appendChild(detailsDiv);
+
+                    scheduleContainer.appendChild(scheduleItem);
+
+                    currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+
+                    if (index === 2) { // Lunch break after the 3rd talk
+                        const lunchBreak = document.createElement('div');
+                        lunchBreak.classList.add('schedule-item', 'break');
+                        lunchBreak.innerHTML = `<div class="time">${formatTime(currentTime)}</div><div class="details">Lunch Break</div>`;
+                        scheduleContainer.appendChild(lunchBreak);
+                        currentTime.setMinutes(currentTime.getMinutes() + 60);
+                    } else if (index < talksToDisplay.length - 1) {
+                        const transitionBreak = document.createElement('div');
+                        transitionBreak.classList.add('schedule-item', 'break');
+                        transitionBreak.innerHTML = `<div class="time">${formatTime(currentTime)}</div><div class="details">Transition</div>`;
+                        scheduleContainer.appendChild(transitionBreak);
+                        currentTime.setMinutes(currentTime.getMinutes() + 10);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
